@@ -70,3 +70,11 @@ driver licenses, and rental inquiries.
 The seed fleet uses sample plates, model years, and mileage. Staff can edit those records.
 Reservation totals are calculated from the daily rate. Contact inquiries store a preferred
 payment method and appear in the staff dashboard. No payment or email service is integrated.
+
+## Map, Address Search & Routing (Contact page)
+
+The `/contact` page uses **Leaflet + OpenStreetMap + Photon + OSRM**:
+
+- `GET /api/maps/config` provides the Cebu hub coordinates and OpenStreetMap tile configuration.
+- `GET /api/maps/search` queries Photon for Cebu pickup and delivery address suggestions.
+- `GET /api/maps/route` queries OSRM for driving routes, distance, and travel time previews.

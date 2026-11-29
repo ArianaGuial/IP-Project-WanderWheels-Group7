@@ -8,8 +8,11 @@
     <link rel="stylesheet" href="/assets/company.css" />
     <link rel="stylesheet" href="/assets/contact.css" />
     <link rel="stylesheet" href="/assets/navigation.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="/assets/company.js" defer></script>
     <script src="/assets/contact.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="/assets/maps.js" defer></script>
     <link rel="stylesheet" href="/assets/account.css" />
   </head>
 
@@ -77,6 +80,37 @@
                 Cebu, 6000, Philippines
               </address>
             </div>
+          </div>
+
+          <div class="map-card" aria-label="Wander Wheels Cebu map and pickup hubs">
+            <div class="map-card-header">
+              <div>
+                <h3>Cebu Pickup Map</h3>
+                <p class="map-subtitle" id="map-subtitle">
+                  Explore our Cebu hub and pickup locations.
+                </p>
+              </div>
+              <a
+                class="map-external-link"
+                id="map-external-link"
+                href="https://www.openstreetmap.org/?mlat=10.3522&amp;mlon=123.9132#map=15/10.3522/123.9132"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open in OpenStreetMap
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+            <div
+              class="map-hubs"
+              id="map-hubs"
+              role="group"
+              aria-label="Preset Cebu pickup hubs"
+            ></div>
+            <div class="map-canvas" id="cebu-map" role="region" aria-label="Interactive Cebu map">
+              <p class="map-fallback-message" id="map-fallback-message">Loading Cebu map…</p>
+            </div>
+            <p class="map-route-readout" id="map-route-readout" hidden></p>
           </div>
 
           <div class="help-card">
@@ -235,6 +269,7 @@
             <option value="Mandaue City"></option>
             <option value="Mactan-Cebu International Airport"></option>
           </datalist>
+          <p class="route-estimate" id="route-estimate" role="status" hidden></p>
 
           <label for="payment">Payment preference</label>
           <select id="payment" name="payment" required>

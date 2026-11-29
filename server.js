@@ -6,6 +6,7 @@ const { randomBytes } = require("crypto");
 const mysql = require("mysql2/promise");
 const { registerAuthRoutes } = require("./lib/auth");
 const { registerRentalRoutes } = require("./lib/rentals");
+const { registerMapsRoutes } = require("./lib/maps");
 
 if (require("fs").existsSync(path.join(__dirname, ".env"))) {
   process.loadEnvFile(path.join(__dirname, ".env"));
@@ -15,7 +16,7 @@ const pool = mysql.createPool({
   host: process.env.DB_HOST || "127.0.0.1",
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD ?? "1234",
+  password: process.env.DB_PASSWORD ?? "",
   database: process.env.DB_NAME || "wander_wheels",
   waitForConnections: true,
   connectionLimit: 10,
@@ -63,6 +64,7 @@ app.get("/signup", (req, res) => {
 
 registerAuthRoutes(app, pool);
 registerRentalRoutes(app, pool);
+registerMapsRoutes(app);
 
 app.get("/about", (req, res) => {
   res.sendFile(path.join(__dirname, "about.html"));
