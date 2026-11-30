@@ -866,6 +866,27 @@ const actions = {
     if (!row) {
       throw new Error("Inquiry not found.");
     }
+    const mapTarget = row.delivery_address || row.pickup_location;
+    const mapLink = mapTarget
+      ? "https://www.openstreetmap.org/search?query=" + encodeURIComponent(mapTarget)
+      : "";
+    const dropoffLink =
+      row.dropoff_location && row.dropoff_location !== mapTarget
+        ? "https://www.openstreetmap.org/search?query=" + encodeURIComponent(row.dropoff_location)
+        : "";
+    const mapActions =
+      mapLink || dropoffLink
+        ? /* HTML */ `
+            <div class="actions">
+              ${mapLink
+                ? `<a class="button secondary" href="${esc(mapLink)}" target="_blank" rel="noopener noreferrer">${row.delivery_address ? "View delivery on OpenStreetMap" : "View pickup on OpenStreetMap"}</a>`
+                : ""}
+              ${dropoffLink
+                ? `<a class="button secondary" href="${esc(dropoffLink)}" target="_blank" rel="noopener noreferrer">View drop-off on OpenStreetMap</a>`
+                : ""}
+            </div>
+          `
+        : "";
     showDialog(
       "Inquiry Q-" + row.id,
       details([
@@ -883,7 +904,7 @@ const actions = {
         ["Drop-off location", row.dropoff_location],
         ["Payment preference", row.payment_method],
         ["Message", row.message],
-      ]),
+      ]) + mapActions,
     );
   },
   "ask-cancel"(ref) {

@@ -53,6 +53,147 @@ address {
   margin-bottom: 8px;
 }
 
+.map-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 28px;
+  background: white;
+  box-shadow: 0 8px 24px #00000006;
+}
+
+.map-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.map-card-header h3 {
+  margin-bottom: 4px;
+}
+
+.map-subtitle {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+.map-external-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #915200;
+  white-space: nowrap;
+}
+
+.map-external-link:hover {
+  text-decoration: underline;
+}
+
+.map-hubs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.map-hub-btn {
+  border: 1px solid var(--line);
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.map-hub-btn:hover,
+.map-hub-btn.active {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.map-canvas {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 280px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: linear-gradient(135deg, #fff5e5 0%, #f8f8f8 100%);
+  display: grid;
+  place-items: center;
+}
+
+.place-field {
+  display: block;
+  position: relative;
+}
+
+.place-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 26px #00000018;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.place-suggestion-btn {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.contact-form .place-suggestion-btn {
+  margin-top: 0;
+  width: 100%;
+}
+
+.place-suggestion-btn:hover,
+.place-suggestion-btn:focus-visible {
+  background: var(--cream);
+}
+
+.map-fallback-message {
+  padding: 20px;
+  text-align: center;
+  font-size: 14px;
+  max-width: 340px;
+  margin: 0;
+}
+
+.map-route-readout,
+.route-estimate {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
 .contact-form {
   border: 1px solid var(--line);
   box-shadow: 0 8px 32px #00000008;

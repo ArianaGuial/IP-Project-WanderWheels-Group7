@@ -1,17 +1,20 @@
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Contact Us | Wander Wheels</title>
-		<meta name="description" content="Contact Us - Wander Wheels car rental in Cebu." />
-		<link rel="stylesheet" href="/assets/company.css" />
-		<link rel="stylesheet" href="/assets/contact.css" />
-		<link rel="stylesheet" href="/assets/navigation.css" />
-		<script src="/assets/company.js" defer></script>
-		<script src="/assets/contact.js" defer></script>
-		<link rel="stylesheet" href="/assets/account.css" />
-	</head>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contact Us | Wander Wheels</title>
+    <meta name="description" content="Contact Us - Wander Wheels car rental in Cebu." />
+    <link rel="stylesheet" href="/assets/company.css" />
+    <link rel="stylesheet" href="/assets/contact.css" />
+    <link rel="stylesheet" href="/assets/navigation.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="/assets/company.js" defer></script>
+    <script src="/assets/contact.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="/assets/maps.js" defer></script>
+    <link rel="stylesheet" href="/assets/account.css" />
+  </head>
 
 	<body>
 		<a class="skip-link" href="#main">Skip to content</a>
@@ -79,11 +82,42 @@
 						</div>
 					</div>
 
-					<div class="help-card">
-						<h3>Business hours</h3>
-						<p>Monday–Friday, 9:00 AM–7:00 PM</p>
-						<p>Saturday–Sunday, 9:00 AM–noon</p>
-					</div>
+          <div class="map-card" aria-label="Wander Wheels Cebu map and pickup hubs">
+            <div class="map-card-header">
+              <div>
+                <h3>Cebu Pickup Map</h3>
+                <p class="map-subtitle" id="map-subtitle">
+                  Explore our Cebu hub and pickup locations.
+                </p>
+              </div>
+              <a
+                class="map-external-link"
+                id="map-external-link"
+                href="https://www.openstreetmap.org/?mlat=10.3522&amp;mlon=123.9132#map=15/10.3522/123.9132"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open in OpenStreetMap
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+            <div
+              class="map-hubs"
+              id="map-hubs"
+              role="group"
+              aria-label="Preset Cebu pickup hubs"
+            ></div>
+            <div class="map-canvas" id="cebu-map" role="region" aria-label="Interactive Cebu map">
+              <p class="map-fallback-message" id="map-fallback-message">Loading Cebu map…</p>
+            </div>
+            <p class="map-route-readout" id="map-route-readout" hidden></p>
+          </div>
+
+          <div class="help-card">
+            <h3>Business hours</h3>
+            <p>Monday–Friday, 9:00 AM–7:00 PM</p>
+            <p>Saturday–Sunday, 9:00 AM–noon</p>
+          </div>
 
 					<div class="help-card">
 						<h3>Looking for your next ride?</h3>
@@ -217,24 +251,25 @@
 							<input id="dropoff-date" name="dropoffDate" type="date" required />
 						</div>
 
-						<div>
-							<label for="dropoff-time">Drop-off time</label>
-							<input id="dropoff-time" name="dropoffTime" type="time" required />
-						</div>
-					</div>
-					<label for="dropoff-location">Drop-off location</label>
-					<input
-						id="dropoff-location"
-						name="dropoffLocation"
-						list="cebu-locations"
-						required
-						maxlength="150"
-					/>
-					<datalist id="cebu-locations">
-						<option value="Cebu City"></option>
-						<option value="Mandaue City"></option>
-						<option value="Mactan-Cebu International Airport"></option>
-					</datalist>
+            <div>
+              <label for="dropoff-time">Drop-off time</label>
+              <input id="dropoff-time" name="dropoffTime" type="time" required />
+            </div>
+          </div>
+          <label for="dropoff-location">Drop-off location</label>
+          <input
+            id="dropoff-location"
+            name="dropoffLocation"
+            list="cebu-locations"
+            required
+            maxlength="150"
+          />
+          <datalist id="cebu-locations">
+            <option value="Cebu City"></option>
+            <option value="Mandaue City"></option>
+            <option value="Mactan-Cebu International Airport"></option>
+          </datalist>
+          <p class="route-estimate" id="route-estimate" role="status" hidden></p>
 
 					<label for="payment">Payment preference</label>
 					<select id="payment" name="payment" required>
