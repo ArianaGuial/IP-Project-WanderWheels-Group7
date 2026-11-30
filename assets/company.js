@@ -75,8 +75,20 @@ async function loadAccount() {
 
     const dashboard = document.createElement("a");
     dashboard.href = "/dashboard";
+    dashboard.className = "account-dashboard";
     dashboard.textContent = "Rental dashboard";
-    panel.append(heading, email, dashboard, signOut, status);
+
+    const arrow = document.createElement("span");
+    arrow.className = "account-action-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "\u2192";
+    dashboard.append(arrow);
+
+    const actions = document.createElement("div");
+    actions.className = "account-actions";
+    actions.append(dashboard, signOut);
+
+    panel.append(heading, email, actions, status);
     profile.append(summary, panel);
     header.append(profile);
 

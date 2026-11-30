@@ -596,7 +596,7 @@ function profilePage() {
   });
 }
 
-async function reservationDetails(ref) {
+async function reservationDetails(ref, deposit) {
   const rental = record(await api("reservations"), ref);
   if (!rental) {
     throw new Error("Reservation not found.");
@@ -604,6 +604,25 @@ async function reservationDetails(ref) {
   const canCancel = rental.status === "Upcoming" || (account.staff && rental.status === "Active");
   const canStart = account.staff && rental.status === "Upcoming" && rental.pickup_date <= today;
   const canComplete = account.staff && rental.status === "Active";
+  let depositNotice = "";
+  if (account.checkout_enabled && !deposit) {
+    try {
+      deposit = await api("reservations/" + ref + "/deposit");
+    } catch {
+      depositNotice = "Checkout is temporarily unavailable.";
+    }
+  }
+  const depositLabels = {
+    paid: "Paid",
+    pending: "Awaiting payment",
+    expired: "Checkout expired",
+    unpaid: "Unpaid",
+  };
+  const paymentActions = deposit?.checkoutUrl
+    ? `<a class="button" href="${esc(deposit.checkoutUrl)}" target="_blank" rel="noopener noreferrer">Open Xendit checkout</a>`
+    : deposit?.canStart && ["unpaid", "expired"].includes(deposit.status)
+      ? button("Pay deposit", "deposit", rental.id)
+      : "";
   showDialog(
     "Reservation R-" + rental.id,
     details([
@@ -614,9 +633,16 @@ async function reservationDetails(ref) {
       ["Rental days", rental.days],
       ["Total", money.format(rental.total)],
       ["Status", rental.status],
+      ...(deposit ? [["Deposit", money.format(deposit.amount) + " · " + depositLabels[deposit.status]]] : []),
     ]) +
       /* HTML */ `
+        ${depositNotice ? `<p role="status">${esc(depositNotice)}</p>` : ""}
+        ${deposit?.status === "pending"
+          ? "<p>After completing checkout in the other tab, return here and refresh the payment status.</p>"
+          : ""}
         <div class="actions">
+          ${paymentActions}
+          ${deposit?.status === "pending" ? button("Refresh payment status", "reservation", rental.id, true) : ""}
           ${canStart ? button("Mark picked up", "transition", "Active") : ""}
           ${canComplete ? button("Mark returned", "transition", "Completed") : ""}
           ${canCancel ? button("Cancel rental", "ask-cancel", rental.id, true) : ""}
@@ -777,6 +803,12 @@ async function editVehicle(ref) {
           ${field("Mileage (km)", "mileage", car.mileage, "number", 'min="0" max="2000000" required')}
           ${field("Daily rate (PHP)", "rate", car.daily_rate, "number", 'min="1" max="1000000" required')}
         </div>
+        <div class="form-grid">
+          ${field("Seats (including driver)", "seats", car.seats, "number", 'min="1" max="60"')}
+          ${field("Fuel tank (L)", "fuelTankLitres", car.fuel_tank_litres, "number", 'min="0.1" max="2000" step="0.1"')}
+          ${field("Fuel type", "fuelType", car.fuel_type, "text", 'maxlength="30"')}
+          ${field("Transmission", "transmission", car.transmission, "text", 'maxlength="30"')}
+        </div>
         ${select(
           "Fleet status",
           "status",
@@ -918,6 +950,10 @@ const actions = {
       `,
     );
   },
+  async deposit(ref) {
+    const deposit = await api("reservations/" + ref + "/deposit", "POST", {});
+    await reservationDetails(ref, deposit);
+  },
   async transition(status) {
     await api("reservations/" + dialog.dataset.record, "PUT", { status });
     dialog.close();
@@ -990,7 +1026,12 @@ async function start() {
     const current = view === key ? ' aria-current="page"' : "";
     return `<a href="${url}"${current}>${esc(links[key])}</a>`;
   };
-  const publicSite = '<a href="/home">Public site</a>';
+  const publicSite = `
+    <a class="workspace-public-link" href="/home">
+      <span aria-hidden="true">&#8592;</span>
+      Public site
+    </a>
+  `;
   if (account.staff) {
     navigation.innerHTML =
       '<p>Operations</p>' +

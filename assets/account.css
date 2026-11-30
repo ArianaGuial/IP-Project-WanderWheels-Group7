@@ -50,6 +50,7 @@
 }
 
 .account-summary:focus-visible,
+.account-dashboard:focus-visible,
 .account-signout:focus-visible {
   outline: 2px solid #9a5700;
   outline-offset: 3px;
@@ -74,16 +75,54 @@
   font-size: 13px;
 }
 
+.account-panel > strong {
+  font-weight: 700;
+}
+
+.account-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.account-panel .account-dashboard,
 .account-signout {
-  width: 100%;
-  padding: 10px 16px;
-  border: 1px solid #ff9d0b;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
   border-radius: 8px;
-  background-color: #ff9d0b;
   color: #1e1e1e;
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.account-panel .account-dashboard {
+  justify-content: space-between;
+  gap: 12px;
+  background: #ff9d0b;
+}
+
+.account-panel .account-dashboard:hover {
+  background: #ffb443;
+}
+
+.account-action-arrow {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.account-signout {
+  justify-content: center;
+  border-color: #e8e8e8;
+  background: #ffffff;
   cursor: pointer;
+}
+
+.account-signout:hover:not(:disabled) {
+  border-color: #d8d1c7;
+  background: #fff5e5;
 }
 
 .account-signout:disabled {
