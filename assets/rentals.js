@@ -629,7 +629,9 @@ async function reservationDetails(ref, deposit) {
       ["Customer", rental.customer],
       ["Vehicle", rental.vehicle],
       ["Pickup", rental.pickup_date],
+      ...(rental.pickup_location ? [["Pickup location", rental.pickup_location]] : []),
       ["Return", rental.return_date],
+      ...(rental.return_location ? [["Return location", rental.return_location]] : []),
       ["Rental days", rental.days],
       ["Total", money.format(rental.total)],
       ["Status", rental.status],
@@ -652,9 +654,9 @@ async function reservationDetails(ref, deposit) {
   dialog.dataset.record = rental.id;
 }
 
-async function booking(preselected) {
+async function booking(preselected, draft = new URLSearchParams()) {
   if (!account.staff && (!account.license_expiry || account.license_expiry < today)) {
-    const bookingParams = new URLSearchParams(params);
+    const bookingParams = new URLSearchParams(draft);
     bookingParams.set("book", preselected);
     const next = "/dashboard?" + bookingParams;
     showDialog(
@@ -670,9 +672,10 @@ async function booking(preselected) {
     );
     return;
   }
-  const [vehicles, customers] = await Promise.all([
+  const [vehicles, customers, locations] = await Promise.all([
     api("fleet"),
     account.staff ? api("customers") : [],
+    api("booking-locations"),
   ]);
   const eligible = customers.filter(
     (person) => person.license_expiry && person.license_expiry >= today,
@@ -685,8 +688,9 @@ async function booking(preselected) {
     return;
   }
   const picked = vehicles.find((car) => String(car.id) === preselected || car.name === preselected);
-  const queryPickup = params.get("pickup") || "";
-  const queryReturn = params.get("return") || "";
+  const queryPickup = draft.get("pickup") || "";
+  const queryReturn = draft.get("return") || "";
+  const locationChoices = locations.map(({ id, name }) => [id, name]);
   showDialog(
     account.staff ? "New reservation" : "Book a car",
     /* HTML */ `
@@ -704,11 +708,16 @@ async function booking(preselected) {
           ${field("Pickup date", "pickup", queryPickup, "date", `min="${today}" required`)}
           ${field("Return date", "return", queryReturn, "date", `min="${today}" required`)}
         </div>
+        <div class="form-grid">
+          ${select("Pickup location", "pickupLocation", locationChoices, draft.get("pickupLocation"))}
+          ${select("Return location", "returnLocation", locationChoices, draft.get("returnLocation"))}
+        </div>
         ${select(
           "Vehicle",
           "vehicleId",
           vehicles.map((car) => [car.id, car.name + " · " + money.format(car.daily_rate) + "/day"]),
           picked?.id,
+          "Select a vehicle",
         )}
         <p class="muted" id="booking-total" role="status"></p>
         <button type="submit" class="button">Confirm reservation</button>
@@ -718,13 +727,15 @@ async function booking(preselected) {
   const form = dialogBody.querySelector("form");
   const dropdown = form.elements.vehicleId;
   const estimate = form.querySelector("#booking-total");
-  const submit = form.querySelector("button");
+  const submit = form.querySelector('button[type="submit"]');
+  const pickupField = form.elements.pickup;
+  const returnField = form.elements.return;
+  const day = 86_400_000;
   let available = vehicles;
   let request = 0;
   function refreshTotal() {
     const current = available.find((car) => String(car.id) === dropdown.value);
-    const days =
-      (Date.parse(form.elements.return.value) - Date.parse(form.elements.pickup.value)) / 86400000;
+    const days = (Date.parse(returnField.value) - Date.parse(pickupField.value)) / day;
     estimate.textContent =
       current && days > 0
         ? `Estimated total for ${days} day${days === 1 ? "" : "s"} · ${money.format(days * current.daily_rate)}`
@@ -733,15 +744,32 @@ async function booking(preselected) {
   async function checkDates() {
     const check = ++request;
     const current = dropdown.value;
-    const { pickup, return: dropoff } = data(form);
-    if (pickup && dropoff && dropoff <= pickup) {
+    const pickup = pickupField.value;
+    const dropoff = returnField.value;
+    const pickupTime = Date.parse(pickup);
+    if (pickup && pickup >= today) {
+      returnField.min = new Date(pickupTime + day).toISOString().slice(0, 10);
+      returnField.max = new Date(pickupTime + 90 * day).toISOString().slice(0, 10);
+    } else {
+      returnField.min = today;
+      returnField.removeAttribute("max");
+    }
+    const invalidDates = pickup && pickup < today
+      ? "Pickup must be today or later."
+      : pickup && dropoff && dropoff < returnField.min
+        ? "Return must be after pickup."
+        : pickup && dropoff && dropoff > returnField.max
+          ? "Choose a rental of 90 days or less."
+          : "";
+    submit.disabled = true;
+    if (invalidDates) {
       dropdown.disabled = false;
-      submit.disabled = true;
-      estimate.textContent = "Return must be after pickup.";
+      estimate.textContent = invalidDates;
       return;
     }
+
     dropdown.disabled = true;
-    submit.disabled = true;
+    let verified = false;
     try {
       const matches =
         pickup && dropoff
@@ -751,6 +779,7 @@ async function booking(preselected) {
         return;
       }
       available = matches;
+      verified = true;
       dropdown.innerHTML =
         '<option value="">Select a vehicle</option>' +
         options(
@@ -760,6 +789,8 @@ async function booking(preselected) {
       refreshTotal();
       if (!matches.length) {
         estimate.textContent = "No vehicles are available for these dates.";
+      } else if (current && !dropdown.value) {
+        estimate.textContent = "Your selected vehicle is unavailable for these dates. Choose another vehicle.";
       }
     } catch (error) {
       if (check === request) {
@@ -768,16 +799,22 @@ async function booking(preselected) {
     } finally {
       if (check === request) {
         dropdown.disabled = false;
-        submit.disabled = !available.length;
+        submit.disabled = !verified || !available.length;
       }
     }
   }
   dropdown.addEventListener("change", refreshTotal);
-  form.elements.pickup.addEventListener("change", checkDates);
-  form.elements.return.addEventListener("change", checkDates);
+  pickupField.addEventListener("change", checkDates);
+  returnField.addEventListener("change", checkDates);
   checkDates();
   setupSubmit(form, dialogStatus, async (values) => {
     const result = await api("reservations", "POST", values);
+    if (draft.has("book")) {
+      for (const field of ["book", "pickup", "return", "pickupLocation", "returnLocation"]) {
+        params.delete(field);
+      }
+      history.replaceState(null, "", location.pathname + (params.size ? "?" + params : ""));
+    }
     dialog.close();
     await load();
     announce(`Reservation R-${result.id} created. Total ${money.format(result.total)}.`);
@@ -1045,7 +1082,7 @@ async function start() {
 
   await load();
   if (view === "dashboard" && params.has("book")) {
-    await booking(params.get("book"));
+    await booking(params.get("book"), params);
   }
 }
 

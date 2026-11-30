@@ -6,7 +6,7 @@
 
 1. Start **MySQL** in the XAMPP Control Panel. Start Apache to access phpMyAdmin.
 2. Open `http://localhost/phpmyadmin`, choose **Import**, and select
-   `database/login.sql`, `database/rentals.sql`, and `database/vehicle-specs.sql` in that order. Existing installations with the rental schema only need the vehicle specs migration. It preserves existing vehicles and accounts.
+   `database/login.sql`, `database/rentals.sql`, `database/vehicle-specs.sql`, and `database/reservation-locations.sql` in that order. Existing installations can apply the new migration files individually. They preserve existing vehicles, accounts, and reservations.
 3. The default connection is `127.0.0.1:3306`, user `root`, with an empty password.
    If your settings differ, copy `.env.example` to `.env` and edit the connection values.
    Set `SESSION_SECRET` to a long random value. `.env` is excluded from Git.
@@ -71,6 +71,13 @@ driver licenses, and rental inquiries.
 The seed fleet uses sample plates, model years, mileage, and reference specifications. In **Fleet**, staff can edit the number of seats (including the driver), fuel tank size in litres, fuel type, and transmission. Blank values are omitted from the public cards.
 Reservation totals are calculated from the daily rate. Contact inquiries store a preferred
 payment method and appear in the staff dashboard.
+
+## Reservation locations
+
+`database/reservation-locations.sql` stores pickup and return locations for bookings
+started from either public landing page or made within the rental workspace. Apply it
+before deploying the updated booking form. Older reservations remain visible even
+when they have no saved locations.
 
 ## Demo vehicle references
 
