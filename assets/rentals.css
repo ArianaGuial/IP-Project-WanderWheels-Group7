@@ -124,6 +124,25 @@ nav a[aria-current="page"] {
   font-weight: 700;
 }
 
+nav .workspace-public-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 600;
+}
+
+nav .workspace-public-link span {
+  color: var(--accent);
+}
+
+nav .workspace-public-link:hover {
+  border-color: var(--accent);
+}
+
 .session {
   margin-top: auto;
   padding: 0.5rem;
@@ -499,6 +518,10 @@ dd {
 
   nav a {
     padding: 0.35rem 0.5rem;
+  }
+
+  nav .workspace-public-link {
+    margin-top: 0;
   }
 
   .session {

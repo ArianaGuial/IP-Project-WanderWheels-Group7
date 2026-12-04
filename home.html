@@ -7,6 +7,8 @@
 		<link rel="stylesheet" href="/assets/navigation.css" />
 		<link rel="stylesheet" href="/assets/account.css" />
 		<script src="/assets/company.js" defer></script>
+		<link rel="stylesheet" href="/assets/quick-booking.css" />
+		<script src="/assets/quick-booking.js" defer></script>
 	</head>
 
 	<body>
@@ -230,59 +232,39 @@
 						</div>
 
 						<div class="booking-option">
-							<div class="booking">
-								<div class="frame-wrapper">
-									<div class="frame-5">
-										<div class="text-wrapper-16">Book Your Car</div>
-										<div class="frame-6">
-											<div class="div-3">
-												<select id="car-type" class="dropdown">
-													<option value="" disabled selected>Select a car type</option>
-													<option value="sedan">Toyota Camry</option>
-													<option value="suv">Honda CR-V</option>
-													<option value="hatchback">Volkswagen Golf</option>
-													<option value="convertible">Ford Escape</option>
-													<option value="coupe">Nissan Altima</option>
-													<option value="pickup">Chevrolet Malibu</option>
-												</select>
-											</div>
+							<form class="quick-booking" action="/dashboard" method="get" aria-labelledby="quick-booking-title">
+								<h2 id="quick-booking-title">Book Your Car</h2>
 
-											<div class="div-3">
-												<select id="rental-place" class="dropdown">
-													<option value="" disabled selected>Select a place of rental</option>
-													<option value="cebu">Cebu City</option>
-													<option value="lapu-lapu">Lapu-Lapu City</option>
-													<option value="mandaue">Mandaue City</option>
-												</select>
-											</div>
+								<label for="car-type">Vehicle</label>
+								<select id="car-type" name="book" required>
+									<option value="">Select a vehicle</option>
+								</select>
 
-											<div class="div-3">
-												<select id="return-place" class="dropdown">
-													<option value="" disabled selected>Select a place of return</option>
-													<option value="cebu">Cebu City</option>
-													<option value="lapu-lapu">Lapu-Lapu City</option>
-													<option value="mandaue">Mandaue City</option>
-												</select>
-											</div>
+								<label for="rental-place">Pickup location</label>
+								<select id="rental-place" name="pickupLocation" required>
+									<option value="">Select a pickup location</option>
+								</select>
 
-											<div class="input">
-												<div class="content">
-													<div class="placeholder">Rental date</div>
-													<div class="end-adornment"></div>
-												</div>
-											</div>
+								<label for="return-place">Return location</label>
+								<select id="return-place" name="returnLocation" required>
+									<option value="">Select a return location</option>
+								</select>
 
-											<div class="input">
-												<div class="content">
-													<div class="placeholder">Return date</div>
-													<div class="end-adornment-2"></div>
-												</div>
-											</div>
-										</div>
+								<div class="quick-booking-dates">
+									<div>
+										<label for="quick-pickup">Pickup date</label>
+										<input id="quick-pickup" name="pickup" type="date" required />
+									</div>
+
+									<div>
+										<label for="quick-return">Return date</label>
+										<input id="quick-return" name="return" type="date" required />
 									</div>
 								</div>
-								<button class="button-3">Submit</button>
-							</div>
+
+								<button type="submit" disabled>Continue to booking</button>
+								<p id="quick-booking-status" class="quick-booking-status" role="status" tabindex="-1"></p>
+							</form>
 						</div>
 					</div>
 				</div>
@@ -357,10 +339,6 @@
 
       document.querySelector(".button-view-all").addEventListener("click", () => {
         window.location.href = "/vehicles";
-      });
-
-      document.querySelector(".button-3").addEventListener("click", () => {
-        alert("Booking submitted! (Demo: No database is connected).");
       });
     </script>
 	</body>
